@@ -72,7 +72,7 @@ const r=i=>{const v=Math.sin(i*99.7)*43758;return v-Math.floor(v)};
 function dot(a,b,s,col){x.fillStyle=col;x.beginPath();x.arc(a,b,s,0,7);x.fill()}
 function wrap(s,max){const seg=Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(s)].map(o=>o.segment):s.split(/(\s)/);const L=[''];for(const w of seg){if(x.measureText(L.at(-1)+w).width>max&&L.at(-1))L.push('');L[L.length-1]+=w}return L}
 function draw(t){
-c.style.touchAction=img?'none':'auto';const [,a,b,th,tk]=T[n],k=$('fx').value||tk,mo=$('mo').value,p=((t-t0)%10+10)%10/10,col=$('ink').value||(img?'#ffffff':th),W0=c.width,H=c.height,z=+$('zoom').value;x.setTransform(W0/720,0,0,H/1280,0,0);const g=x.createLinearGradient(0,0,0,1280);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,720,1280);
+c.style.touchAction=img&&!(base&&img===base.img)?'none':'auto';const [,a,b,th,tk]=T[n],k=$('fx').value||tk,mo=$('mo').value,p=((t-t0)%10+10)%10/10,col=$('ink').value||(img?'#ffffff':th),W0=c.width,H=c.height,z=+$('zoom').value;x.setTransform(W0/720,0,0,H/1280,0,0);const g=x.createLinearGradient(0,0,0,1280);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,720,1280);
 if(img){x.setTransform(1,0,0,1,0,0);const m=Math.max(W0/img.width,H/img.height)*$('ps').value*(mo=='in'?1+.2*p:mo=='out'?1.2-.2*p:mo?1.15:1),dx=mo=='left'?(.5-p)*.12*W0:mo=='right'?(p-.5)*.12*W0:0,w=img.width*m,h=img.height*m,br=+$('br').value;x.drawImage(img,(W0-w)/2+$('px').value*W0+dx,(H-h)/2+$('py').value*H,w,h);x.fillStyle=br<0?'rgba(0,0,0,'+-br+')':'rgba(255,255,255,'+br+')';x.fillRect(0,0,W0,H);x.setTransform(W0/720,0,0,H/1280,0,0)}
 x.globalAlpha=.85;
 if(k=='fire')for(let f=0;f<6;f++){const p=(t/2+r(f))%1,cx=90+r(f+9)*540,cy=100+r(f+20)*330;x.globalAlpha=1-p;for(let i=0;i<28;i++){const an=i/28*6.283;dot(cx+Math.cos(an)*p*170,cy+Math.sin(an)*p*170+p*p*60,5,['#ffd76a','#ff7ab6','#7ee8fa'][f%3])}}
@@ -93,13 +93,14 @@ x.shadowBlur=0;x.setTransform(1,0,0,1,0,0)}
 (function loop(ms){draw((ms||0)/1000);requestAnimationFrame(loop)})();
 const P=new Map();
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const movable=()=>img&&!(base&&img===base.img);
 function zoomBy(f){$('ps').value=clamp($('ps').value*f,.3,4)}
 c.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);c.setPointerCapture(e.pointerId)};
 c.onpointerup=c.onpointercancel=e=>P.delete(e.pointerId);
-c.onpointermove=e=>{const o=P.get(e.pointerId);if(!o||!img)return;const b=c.getBoundingClientRect(),other=[...P].find(q=>q[0]!=e.pointerId);
+c.onpointermove=e=>{const o=P.get(e.pointerId);if(!o||!movable())return;const b=c.getBoundingClientRect(),other=[...P].find(q=>q[0]!=e.pointerId);
 if(other){const q=other[1],before=Math.hypot(o[0]-q[0],o[1]-q[1]),after=Math.hypot(e.clientX-q[0],e.clientY-q[1]);if(before>10)zoomBy(after/before)}
 const d=other?2:1;$('px').value=clamp(+$('px').value+(e.clientX-o[0])/b.width/d,-2,2);$('py').value=clamp(+$('py').value+(e.clientY-o[1])/b.height/d,-2,2);P.set(e.pointerId,[e.clientX,e.clientY])};
-c.addEventListener('wheel',e=>{if(!img)return;e.preventDefault();zoomBy(e.deltaY<0?1.06:1/1.06)},{passive:false});
+c.addEventListener('wheel',e=>{if(!movable())return;e.preventDefault();zoomBy(e.deltaY<0?1.06:1/1.06)},{passive:false});
 const K=['ps','px','py','br','size','head','year','ink','zoom'];
 $('savecover').onclick=async()=>{const o={n};K.forEach(k=>o[k]=$(k).value);if(img){const m=Math.min(1,1600/Math.max(img.width,img.height)),t=document.createElement('canvas');t.width=img.width*m;t.height=img.height*m;t.getContext('2d').drawImage(img,0,0,t.width,t.height);o.photo=t.toDataURL('image/jpeg',.85)}
 const bl=new Blob([JSON.stringify(o)],{type:'application/json'});
