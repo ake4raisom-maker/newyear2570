@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ส่งสุขปีใหม่ 2570</title>
+<meta name="claude:search" content="หน้าแจกการ์ดอวยพรปีใหม่ 2570 ภาษาไทย เลือกภาพ 8 แบบ แก้คำอวยพรและชื่อผู้ส่งได้ บันทึกเป็นภาพหรือวิดีโอเคลื่อนไหว">
+<link href="https://fonts.googleapis.com/css2?family=Charm:wght@700&family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf6ec;--fg:#2b2118;--card:#fff;--ac:#a4161a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15121c;--fg:#f4ecdd;--card:#231f2e;--ac:#e0a526;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15121c;--fg:#f4ecdd;--card:#231f2e;--ac:#e0a526;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Kanit,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font:700 30px Charm,serif;text-align:center;margin:4px 0;color:var(--ac)}
+p{text-align:center;margin:6px 0}
+canvas,#out img,#out video{display:block;width:100%;max-width:340px;margin:12px auto;border-radius:16px}
+.g:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid #8886;border-radius:10px;padding:9px;width:100%}
+button[aria-pressed=true]{border:3px solid var(--ac)}
+label{display:block;margin-top:10px}
+.b{background:var(--ac);color:var(--bg);font-weight:600;margin-top:10px}
+</style></head><body><main>
+<h1>ส่งสุขปีใหม่ 2570</h1>
+<p>เลือกคำอวยพร ใส่ชื่อ แล้วเก็บไปส่งเพื่อนได้ฟรีครับ</p>
+<canvas id="c" width="720" height="1280"></canvas>
+<div class="g" id="themes" hidden></div>
+<div id="adm" hidden><label>แนบรูปของคุณเป็นพื้นหลัง<input type="file" id="photo" accept="image/*"></label>
+<button id="nophoto">ลบรูป</button>
+<label>ย่อ / ขยายรูป<input type="range" id="ps" min="0.3" max="3" step="0.01" value="1"></label>
+<label>เลื่อนรูป ซ้าย–ขวา<input type="range" id="px" min="-1" max="1" step="0.01" value="0"></label>
+<label>เลื่อนรูป ขึ้น–ลง<input type="range" id="py" min="-1" max="1" step="0.01" value="0"></label>
+<label>มืด – สว่าง<input type="range" id="br" min="-0.6" max="0.6" step="0.01" value="-0.25"></label>
+
+<label>ขนาดปก<select id="size"><option value="720x1280">แนวตั้ง (สตอรี่ / Reels)</option><option value="720x720">สี่เหลี่ยมจัตุรัส (โพสต์ / LINE)</option><option value="1280x720">แนวนอน (ปก YouTube)</option></select></label>
+<label>หัวข้อ<input id="head" maxlength="40" value="สวัสดีปีใหม่"></label>
+<label>ตัวเลขหรือคำตัวใหญ่<input id="year" maxlength="12" value="2570"></label>
+<label>สีตัวหนังสือ<select id="ink"><option value="">ตามธีม</option><option value="#ffffff">ขาว</option><option value="#ffd76a">ทอง</option><option value="#ff4d5a">แดง</option><option value="#111111">ดำ</option></select></label>
+<label>ขนาดตัวหนังสือ<input type="range" id="zoom" min="0.7" max="1.3" step="0.05" value="1"></label>
+<button class="b" id="savecover">💾 บันทึกปกให้เพื่อนเห็น (cover.json)</button>
+</div>
+<label>คำอวยพร<select id="w"></select></label>
+<label>หรือพิมพ์เอง<input id="own" maxlength="90" placeholder="พิมพ์คำอวยพรของคุณ"></label>
+<label>จาก<input id="from" maxlength="30" placeholder="ใส่ชื่อของคุณ"></label>
+<button class="b" id="pic">🖼️ ทำเป็นภาพ</button>
+<button class="b" id="vid">🎬 ทำเป็นวิดีโอ 6 วินาที</button>
+<p id="msg" role="status"></p>
+<div id="out"></div>
+</main>
+<script>
+const T=[['พลุทอง','#0b1033','#3b1d60','#ffd76a','fire'],['โคมลอย','#14213d','#7a3b2e','#ffb347','lantern'],['ดอกไม้บาน','#ffe3ec','#ffc2a1','#9d174d','petal'],['ทุ่งเช้า','#bfe9ff','#fff3b0','#14532d','sun'],['แดงมงคล','#7f0d12','#c1121f','#ffe08a','coin'],['ทะเลสุขใจ','#0077b6','#90e0ef','#ffffff','bubble'],['หิมะฟ้า','#1b263b','#415a77','#e0fbfc','snow'],['ดาวนำโชค','#10002b','#5a189a','#ffd6ff','star']];
+const W=['ขอให้สุขภาพแข็งแรง มีความสุขตลอดปี','ขอให้ร่ำรวยเงินทอง โชคดีมีชัย','ขอให้คิดสิ่งใด สมปรารถนาทุกประการ','ขอบคุณที่เป็นเพื่อนกันเสมอมา','ขอให้ครอบครัวอบอุ่น ใจสงบ กายสบาย','อายุมั่นขวัญยืน ยิ้มได้ทุกวัน'];
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+let n=0,busy=false,img=null;
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>img=i;i.onerror=()=>$('msg').textContent='เปิดรูปนี้ไม่ได้ ลองใช้รูป JPG หรือ PNG';i.src=URL.createObjectURL(f)};
+$('nophoto').onclick=()=>{img=null;$('photo').value=''};
+$('size').onchange=e=>{[c.width,c.height]=e.target.value.split('x').map(Number)};
+W.forEach(s=>$('w').add(new Option(s)));
+T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0];b.style.fontSize='13px';b.setAttribute('aria-pressed',i==0);b.onclick=()=>{n=i;[...$('themes').children].forEach((e,j)=>e.setAttribute('aria-pressed',j==i))};$('themes').append(b)});
+const r=i=>{const v=Math.sin(i*99.7)*43758;return v-Math.floor(v)};
+function dot(a,b,s,col){x.fillStyle=col;x.beginPath();x.arc(a,b,s,0,7);x.fill()}
+function wrap(s,max){const seg=Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(s)].map(o=>o.segment):s.split(/(\s)/);const L=[''];for(const w of seg){if(x.measureText(L.at(-1)+w).width>max&&L.at(-1))L.push('');L[L.length-1]+=w}return L}
+function draw(t){
+const [,a,b,th,k]=T[n],col=$('ink').value||(img?'#ffffff':th),W0=c.width,H=c.height,z=+$('zoom').value;x.setTransform(W0/720,0,0,H/1280,0,0);const g=x.createLinearGradient(0,0,0,1280);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,720,1280);
+if(img){x.setTransform(1,0,0,1,0,0);const m=Math.max(W0/img.width,H/img.height)*$('ps').value,w=img.width*m,h=img.height*m,br=+$('br').value;x.drawImage(img,(W0-w)/2+$('px').value*W0,(H-h)/2+$('py').value*H,w,h);x.fillStyle=br<0?'rgba(0,0,0,'+-br+')':'rgba(255,255,255,'+br+')';x.fillRect(0,0,W0,H);x.setTransform(W0/720,0,0,H/1280,0,0)}
+x.globalAlpha=.85;
+if(k=='fire')for(let f=0;f<6;f++){const p=(t/2+r(f))%1,cx=90+r(f+9)*540,cy=100+r(f+20)*330;x.globalAlpha=1-p;for(let i=0;i<28;i++){const an=i/28*6.283;dot(cx+Math.cos(an)*p*170,cy+Math.sin(an)*p*170+p*p*60,5,['#ffd76a','#ff7ab6','#7ee8fa'][f%3])}}
+else for(let i=0;i<60;i++){const up=k=='lantern'||k=='bubble',y=((r(i+1)+(up?-1:1)*t*(.03+r(i)*.05))%1+1)%1*1280,px=r(i+50)*720+Math.sin(t+i)*20,s=5+r(i+7)*12;
+if(k=='lantern'&&i<18){x.fillStyle='#ffb347';x.shadowColor='#ff8c00';x.shadowBlur=30;x.fillRect(px,y,s*2,s*2.7);x.shadowBlur=0}
+else if(k=='petal'){x.fillStyle=i%2?'#ff5d8f':'#fff';x.beginPath();x.ellipse(px,y,s,s/2,t+i,0,7);x.fill()}
+else if(k=='coin')dot(px,y,s,'#e9b949');
+else if(k=='star'){x.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+i));x.fillStyle=col;x.font=s*2+'px serif';x.fillText('✦',r(i+50)*720,r(i)*1280)}
+else if(k!='sun')dot(px,y,s/2,'#ffffffaa')}
+x.globalAlpha=1;
+if(k=='sun'&&!img){dot(360,250,120+Math.sin(t*2)*6,'#ffb703');dot(150,1420,430,'#52b788');dot(620,1450,450,'#2d9a68')}
+const q=H<1280?H/860:1;x.setTransform(q,0,0,q,H<1280?W0/2-360*q:0,H<1280?H/2-800*q:0);x.textAlign='center';x.fillStyle=col;x.shadowColor=col=='#111111'||(!img&&!$('ink').value&&(k=='petal'||k=='sun'))?'#fff':'#000';x.shadowBlur=12;
+x.font='700 '+80*z+'px Charm,serif';x.fillText($('head').value,360,520,660);
+x.font='600 '+190*z+'px Kanit,sans-serif';x.fillText($('year').value,360,720,660);
+x.font='600 '+44*z+'px Kanit,sans-serif';wrap($('own').value.trim()||$('w').value,620).forEach((l,i)=>x.fillText(l,360,840+i*68*z));
+const f=$('from').value.trim();if(f){x.font='700 46px Charm,serif';x.fillText('ด้วยรักและปรารถนาดี จาก '+f,360,1170,660)}
+x.shadowBlur=0;x.setTransform(1,0,0,1,0,0)}
+(function loop(ms){draw((ms||0)/1000);requestAnimationFrame(loop)})();
+let drag=null;
+if(!$('adm').hidden){c.style.touchAction='none';c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>drag=null;
+c.onpointermove=e=>{if(!drag||!img)return;const b=c.getBoundingClientRect();$('px').value=+$('px').value+(e.clientX-drag[0])/b.width;$('py').value=+$('py').value+(e.clientY-drag[1])/b.height;drag=[e.clientX,e.clientY]}}
+const K=['ps','px','py','br','size','head','year','ink','zoom'];
+$('savecover').onclick=async()=>{const o={n};K.forEach(k=>o[k]=$(k).value);if(img){const m=Math.min(1,1600/Math.max(img.width,img.height)),t=document.createElement('canvas');t.width=img.width*m;t.height=img.height*m;t.getContext('2d').drawImage(img,0,0,t.width,t.height);o.photo=t.toDataURL('image/jpeg',.85)}
+const bl=new Blob([JSON.stringify(o)],{type:'application/json'});
+try{if(dl)await dl.save({filename:'cover.json',data:bl});else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='cover.json';a.click()}$('msg').textContent='บันทึก cover.json แล้ว นำไปอัปโหลดคู่กับ index.html'}catch(e){$('msg').textContent='ยังบันทึกไม่สำเร็จ ลองอีกครั้งครับ'}};
+if($('adm').hidden)fetch('cover.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{if(!o)return;n=T[o.n]?+o.n:0;K.forEach(k=>$(k).value=o[k]);[c.width,c.height]=$('size').value.split('x').map(Number);if(o.photo){const i=new Image();i.onload=()=>img=i;i.src=o.photo}}).catch(()=>{});
+let dl=null;try{window.claude&&claude.use('downloads').then(d=>dl=d)}catch(e){}
+function show(el,blob,name){const o=$('out');o.replaceChildren(el);
+if(dl){const b=document.createElement('button');b.className='b';b.textContent='⬇️ บันทึกลงเครื่อง';b.onclick=()=>dl.save({filename:name,data:blob}).catch(()=>$('msg').textContent='ยังบันทึกไม่สำเร็จ ลองกดอีกครั้งครับ');o.append(b)}
+else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='⬇️ ดาวน์โหลด';a.className='b';a.style.cssText='display:block;text-align:center;padding:10px;border-radius:10px;text-decoration:none';o.append(a);
+const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){const s=document.createElement('button');s.className='b';s.textContent='📤 แชร์ไป LINE / Facebook';s.onclick=()=>navigator.share({files:[f]}).catch(()=>{});o.append(s)}}
+el.scrollIntoView({behavior:'smooth'})}
+$('pic').onclick=()=>c.toBlob(bl=>{const i=new Image();i.src=c.toDataURL('image/png');i.alt='การ์ดปีใหม่';show(i,bl,'newyear2570.png');$('msg').textContent='กดค้างที่ภาพด้านล่างเพื่อบันทึกหรือแชร์ได้ครับ'});
+$('vid').onclick=()=>{if(busy)return;if(!window.MediaRecorder||!c.captureStream){$('msg').textContent='เครื่องนี้อัดวิดีโอไม่ได้ ใช้การอัดหน้าจอแทนครับ';return}
+try{const type=['video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),rec=new MediaRecorder(c.captureStream(30),type?{mimeType:type}:{}),parts=[];
+rec.ondataavailable=e=>parts.push(e.data);
+rec.onstop=()=>{busy=false;const bl=new Blob(parts,{type:rec.mimeType}),v=document.createElement('video');v.src=URL.createObjectURL(bl);v.controls=v.loop=v.playsInline=true;show(v,bl,'newyear2570.'+(rec.mimeType.includes('mp4')?'mp4':'webm'));$('msg').textContent='วิดีโอเสร็จแล้วครับ'};
+busy=true;rec.start();$('msg').textContent='กำลังทำวิดีโอ รอ 6 วินาที...';setTimeout(()=>rec.stop(),6000)}catch(e){busy=false;$('msg').textContent='เครื่องนี้อัดวิดีโอไม่ได้ ใช้การอัดหน้าจอแทนครับ'}};
+</script></body></html>
